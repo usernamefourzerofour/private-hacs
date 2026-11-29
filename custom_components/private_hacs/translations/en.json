@@ -1,4 +1,10 @@
 {
+  "issues": {
+    "restart_required": {
+      "title": "Restart required",
+      "description": "Private HACS installed or updated one or more integrations. Restart Home Assistant from **Settings → System** to apply the changes."
+    }
+  },
   "config": {
     "step": {
       "user": {
@@ -38,7 +44,7 @@
       },
       "add_repository": {
         "title": "Add a private repository",
-        "description": "Paste the GitHub repository URL or 'owner/repo'. Choose how you want to track it.\n\n_Note: after a successful install you'll need to restart Home Assistant for the new integration to load. A persistent notification will remind you._\n\n{detail}",
+        "description": "Paste the GitHub repository URL or 'owner/repo'. Choose how you want to track it.\n\n_Note: after a successful install you'll need to restart Home Assistant for the new integration to load. Home Assistant will show a restart reminder in Settings._\n\n{detail}",
         "data": {
           "full_name": "Repository (URL or owner/repo)",
           "ref_type": "Track by",
@@ -63,7 +69,7 @@
       },
       "installed_confirmation": {
         "title": "Installed",
-        "description": "**{repo}** is installed as `custom_components/{integration}/` (version: `{version}`).\n\n## Restart required\n\nHome Assistant must be **restarted** for the new integration to load. The files are on disk but not yet active.\n\nGo to **Developer Tools → YAML → Restart**, or use the system menu.\n\nClick **Submit** to close this dialog."
+        "description": "**{repo}** is installed as `custom_components/{integration}/` (version: `{version}`).\n\n## Restart required\n\nHome Assistant must be **restarted** for the new integration to load. The files are on disk but not yet active.\n\nUse the restart reminder in **Settings** to apply the changes.\n\nClick **Submit** to close this dialog."
       },
       "update_token": {
         "title": "Update GitHub token",

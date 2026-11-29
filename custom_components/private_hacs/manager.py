@@ -5,9 +5,9 @@ import logging
 import re
 from pathlib import Path
 
-from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import issue_registry as ir
 
 from .const import (
     DOMAIN,
@@ -24,6 +24,14 @@ from .installer import (
 )
 from .repository import Repository
 from .store import RepositoryStore
+
+# Older Home Assistant versions expose restart reminders through Repairs.
+try:
+    from homeassistant.helpers.system_state import (
+        async_set_home_assistant_restart_required,
+    )
+except ImportError:
+    async_set_home_assistant_restart_required = None
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -159,6 +167,19 @@ class PrivateHacsManager:
         except InstallerError as err:
             raise HomeAssistantError(f"Install failed: {err}") from err
 
+        if async_set_home_assistant_restart_required is not None:
+            async_set_home_assistant_restart_required(self.hass, DOMAIN)
+        else:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                "restart_required",
+                is_fixable=False,
+                is_persistent=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="restart_required",
+            )
+
         repo.integration_name = integration_name
         repo.installed_sha = await self._commit_for_ref(repo, ref)
         repo.installed_version = (
@@ -171,22 +192,6 @@ class PrivateHacsManager:
             "Installed %s into custom_components/%s — restart HA to load",
             full_name,
             integration_name,
-        )
-
-        version_label = repo.installed_version or (
-            repo.installed_sha[:7] if repo.installed_sha else "?"
-        )
-        persistent_notification.async_create(
-            self.hass,
-            (
-                f"**{repo.full_name}** has been installed as "
-                f"`custom_components/{integration_name}/` "
-                f"(version: `{version_label}`).\n\n"
-                "**Restart Home Assistant** to load the new integration. "
-                "Until you restart, the files are on disk but not yet active."
-            ),
-            title=f"Private HACS: {integration_name} ready",
-            notification_id=f"{DOMAIN}_pending_restart_{integration_name}",
         )
 
         return repo
