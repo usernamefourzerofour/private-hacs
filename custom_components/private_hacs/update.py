@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from awesomeversion import AwesomeVersionException
 from homeassistant.components.update import (
     UpdateEntity,
     UpdateEntityFeature,
@@ -130,8 +131,8 @@ class PrivateHacsUpdateEntity(
         if repo and repo.ref_type == REF_TYPE_RELEASE:
             try:
                 return super().version_is_newer(latest_version, installed_version)
-            except Exception:  # noqa: BLE001 - non-semver tags
-                pass
+            except AwesomeVersionException:
+                pass  # non-semver tags: fall back to a plain comparison
         return latest_version != installed_version
 
     async def async_release_notes(self) -> str | None:
@@ -154,5 +155,5 @@ class PrivateHacsUpdateEntity(
             await self._manager.install_or_update(self._full_name)
         except HomeAssistantError:
             raise
-        except Exception as err:  # noqa: BLE001
+        except Exception as err:
             raise HomeAssistantError(str(err)) from err
