@@ -25,14 +25,6 @@ from .installer import (
 from .repository import Repository
 from .store import RepositoryStore
 
-# Older Home Assistant versions expose restart reminders through Repairs.
-try:
-    from homeassistant.helpers.system_state import (
-        async_set_home_assistant_restart_required,
-    )
-except ImportError:
-    async_set_home_assistant_restart_required = None
-
 _LOGGER = logging.getLogger(__name__)
 
 # Matches "owner/repo", "github.com/owner/repo", "https://github.com/owner/repo[.git]",
@@ -177,18 +169,7 @@ class PrivateHacsManager:
         except InstallerError as err:
             raise HomeAssistantError(f"Install failed: {err}") from err
 
-        if async_set_home_assistant_restart_required is not None:
-            async_set_home_assistant_restart_required(self.hass, DOMAIN)
-        else:
-            ir.async_create_issue(
-                self.hass,
-                DOMAIN,
-                "restart_required",
-                is_fixable=False,
-                is_persistent=False,
-                severity=ir.IssueSeverity.WARNING,
-                translation_key="restart_required",
-            )
+        _create_restart_issue(self.hass, integration_name, full_name)
 
         repo.integration_name = integration_name
         repo.installed_sha = await self._commit_for_ref(repo, ref)
@@ -223,6 +204,31 @@ class PrivateHacsManager:
         if repo.ref_type == REF_TYPE_COMMIT:
             return ref
         return None
+
+
+def _create_restart_issue(
+    hass: HomeAssistant, integration_name: str, full_name: str
+) -> None:
+    """Show a "restart required" repair with a Restart button.
+
+    The issue is deleted first so that a previously ignored reminder for the
+    same integration shows up again after every new install.
+    """
+    issue_id = f"restart_required_{integration_name}"
+    ir.async_delete_issue(hass, DOMAIN, issue_id)
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        issue_id,
+        is_fixable=True,
+        is_persistent=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="restart_required",
+        translation_placeholders={
+            "integration": integration_name,
+            "repo": full_name,
+        },
+    )
 
 
 def _ensure_dir(path: Path) -> None:

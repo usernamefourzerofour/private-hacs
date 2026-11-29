@@ -3,11 +3,11 @@
   "name": "Private HACS",
   "codeowners": ["@pestevez"],
   "config_flow": true,
-  "dependencies": ["http"],
+  "dependencies": ["http", "repairs"],
   "documentation": "https://github.com/pestevez/private-hacs",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/pestevez/private-hacs/issues",
   "requirements": [],
-  "version": "0.2.0"
+  "version": "0.2.1"
 }

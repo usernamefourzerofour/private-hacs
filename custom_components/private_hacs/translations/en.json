@@ -1,8 +1,15 @@
 {
   "issues": {
     "restart_required": {
-      "title": "Restart required",
-      "description": "Private HACS installed or updated one or more integrations. Restart Home Assistant from **Settings → System** to apply the changes."
+      "title": "Restart required: {integration}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Restart Home Assistant",
+            "description": "Private HACS installed or updated **{repo}** as `custom_components/{integration}/`. Home Assistant must restart to load the new code.\\n\\nClick **Submit** to restart now."
+          }
+        }
+      }
     }
   },
   "config": {
