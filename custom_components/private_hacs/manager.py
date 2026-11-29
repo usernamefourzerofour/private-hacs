@@ -58,6 +58,14 @@ class PrivateHacsManager:
         self.hass = hass
         self.client = client
         self.store = store
+        # Set by __init__ once the update coordinator exists.
+        self.coordinator = None
+
+    async def _async_notify_changed(self) -> None:
+        """Refresh update entities after the tracked set or versions changed."""
+        if self.coordinator is not None:
+            self.coordinator.async_update_listeners()
+            await self.coordinator.async_request_refresh()
 
     @property
     def _custom_components_dir(self) -> Path:
@@ -113,6 +121,7 @@ class PrivateHacsManager:
         )
         self.store.upsert(repo)
         await self.store.async_save()
+        await self._async_notify_changed()
         return repo
 
     async def remove_repository(
@@ -135,6 +144,7 @@ class PrivateHacsManager:
 
         self.store.remove(full_name)
         await self.store.async_save()
+        await self._async_notify_changed()
 
     async def install_or_update(self, full_name_or_url: str) -> Repository:
         full_name = self.parse_repo_input(full_name_or_url)
@@ -187,6 +197,7 @@ class PrivateHacsManager:
         )
         self.store.upsert(repo)
         await self.store.async_save()
+        await self._async_notify_changed()
 
         _LOGGER.info(
             "Installed %s into custom_components/%s — restart HA to load",

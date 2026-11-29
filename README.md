@@ -18,10 +18,10 @@ integration.
 - Authenticated GitHub access via a Personal Access Token, so private repos work.
 - Track a repo by **latest release**, a specific **tag**, a **branch** (e.g.
   `main`), or a pinned **commit SHA**.
-- **No background polling** — Private HACS never reaches out to GitHub on its
-  own. Updates happen when you click **Install / update**, on your schedule.
-  Designed for repos you control yourself, where you already know when there's
-  something new to pull.
+- **Shows up in Settings → Updates** — every tracked repo gets an `update`
+  entity. Private HACS checks GitHub every 30 minutes (one API call per repo)
+  for a newer release or new commits on the tracked branch, and you can install
+  straight from the update card. Pinned tags/commits never report updates.
 - Path-traversal-safe tarball extraction.
 
 Themes, frontend cards, AppDaemon apps, and other HACS categories are out of
@@ -79,8 +79,9 @@ lets you pick a tracked repo and:
 - **Remove** — delete the integration from `custom_components/` and stop
   tracking it.
 
-There is no background polling. Private HACS only contacts GitHub when you
-explicitly add, install, or update a repo.
+Available updates also appear under **Settings → Updates** (and as
+`update.<owner>_<repo>` entities). Use **Check for updates** there to poll
+GitHub immediately instead of waiting for the 30-minute interval.
 
 ## Service API (optional)
 

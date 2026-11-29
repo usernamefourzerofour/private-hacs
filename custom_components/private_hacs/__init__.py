@@ -18,6 +18,7 @@ from .const import (
     CONF_REF,
     CONF_REF_TYPE,
     DOMAIN,
+    PLATFORMS,
     REF_TYPE_BRANCH,
     SERVICE_ADD_REPOSITORY,
     SERVICE_INSTALL,
@@ -25,6 +26,7 @@ from .const import (
     SERVICE_UPDATE,
     VALID_REF_TYPES,
 )
+from .coordinator import PrivateHacsCoordinator
 from .github import GitHubAuthError, GitHubClient, GitHubError
 from .manager import PrivateHacsManager, get_manager
 from .store import RepositoryStore
@@ -64,18 +66,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await store.async_load()
 
     manager = PrivateHacsManager(hass, client, store)
+    coordinator = PrivateHacsCoordinator(hass, client, store)
+    manager.coordinator = coordinator
+    # Don't block setup if GitHub is briefly unreachable; the next poll retries.
+    await coordinator.async_refresh()
+    if isinstance(coordinator.last_exception, ConfigEntryAuthFailed):
+        raise coordinator.last_exception
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
         "client": client,
         "store": store,
         "manager": manager,
+        "coordinator": coordinator,
     }
 
     _register_services(hass)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     if not hass.data.get(DOMAIN):
         for svc in (

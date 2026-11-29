@@ -33,3 +33,8 @@ SERVICE_ADD_REPOSITORY = "add_repository"
 SERVICE_REMOVE_REPOSITORY = "remove_repository"
 SERVICE_INSTALL = "install"
 SERVICE_UPDATE = "update"
+
+PLATFORMS = ["update"]
+
+# How often to ask GitHub for new releases / commits (seconds).
+UPDATE_INTERVAL = 30 * 60
